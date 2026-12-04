@@ -41,7 +41,7 @@ self.addEventListener('fetch', event => {
       const saved = url.pathname.endsWith('r.html') ? undefined : await cache.match('./')
       try {
         // Weak signal that never answers: after 4 s use the saved copy (if there is one).
-        const res = await Promise.race([fetch(req), new Promise((_, no) => setTimeout(() => saved ? no(new Error('slow')) : null, 4000))])
+        const res = await Promise.race([fetch(req.url, { cache: 'no-store', credentials: 'same-origin' }), new Promise((_, no) => setTimeout(() => saved ? no(new Error('slow')) : null, 4000))])
         if (res.ok && !url.pathname.endsWith('r.html')) cache.put('./', res.clone())
         return res
       } catch {
